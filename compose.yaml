@@ -1,0 +1,41 @@
+services:
+  backend:
+    profiles:
+      - prod
+    build: .
+    ports:
+      - 8080:8080
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://db:5432/${DB_NAME}"
+      SPRING_DATASOURCE_USERNAME: ${DB_APP_USERNAME}
+    secrets:
+      - db_app_password
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: docker.io/library/postgres:18
+    restart: "unless-stopped"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_ROOT_USERNAME}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_root_password
+      DB_ROOT_USERNAME: ${DB_ROOT_USERNAME}
+      DB_OWNER_USERNAME: ${DB_OWNER_USERNAME}
+      DB_APP_USERNAME: ${DB_APP_USERNAME}
+    secrets:
+      - db_root_password
+      - db_owner_password
+      - db_app_password
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

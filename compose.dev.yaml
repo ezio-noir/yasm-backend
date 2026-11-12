@@ -1,0 +1,12 @@
+secrets:
+  db_root_password:
+    file: ./secret/db_root_password
+  db_owner_password:
+    file: ./secret/db_owner_password
+  db_app_password:
+    file: ./secret/db_app_password
+
+services:
+  db:
+    ports:
+      - "${DB_EXPOSE_PORT:-5432}:5432"
