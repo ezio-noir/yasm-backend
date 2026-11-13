@@ -1,0 +1,5 @@
+spring:
+  config:
+    import: "configtree:./secret/"
+    jpa:
+      show-sql: true
