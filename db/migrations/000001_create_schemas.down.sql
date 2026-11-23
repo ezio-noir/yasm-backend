@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS post_votes;
+DROP TYPE IF EXISTS POST_VOTE_TYPES;
+DROP TABLE IF EXISTS post_closure_table;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS community_members;
+DROP TABLE IF EXISTS community_roles;
+DROP TABLE IF EXISTS communities;
+DROP TABLE IF EXISTS users;
+DROP FUNCTION IF EXISTS set_last_modified_at();

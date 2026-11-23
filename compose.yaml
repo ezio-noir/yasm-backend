@@ -13,9 +13,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   db:
-    image: docker.io/library/postgres:18
+    image: postgres:18
     restart: "unless-stopped"
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -36,6 +38,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  migrate:
+    image: migrate/migrate
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_OWNER_USERNAME: ${DB_OWNER_USERNAME}
+    secrets:
+      - db_owner_password
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        migrate -path /migrations
+        -database "postgres://${DB_OWNER_USERNAME}:$$(cat /run/secrets/db_owner_password)@db:5432/${DB_NAME}?sslmode=disable"
+        up
+    volumes:
+      - ./db/migrations:/migrations:ro,Z
 
 volumes:
   pgdata:
